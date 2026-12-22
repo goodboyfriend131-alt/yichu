@@ -48,3 +48,5 @@ jobs:
           path: real3d-assets.zip
           if-no-files-found: error
           retention-days: 7
+
+# Updated to trigger the first asset export run.
