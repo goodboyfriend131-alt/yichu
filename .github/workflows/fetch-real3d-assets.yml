@@ -1,0 +1,50 @@
+name: Fetch real 3D fitting assets
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fetch-real3d-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  fetch-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download CC0 female body and fitted garment meshes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p real3d-assets
+          base="https://raw.githubusercontent.com/kblood/CharacterCreator/master/output"
+          files=(
+            base_body.glb
+            base_body.joints.json
+            hair_bob02.glb
+            clothing_bra.glb
+            clothing_panties.glb
+            clothing_tshirt.glb
+            clothing_jeans.glb
+            clothing_dress.glb
+            clothing_hoodie.glb
+            clothing_jacket.glb
+            clothing.json
+            asset_licenses.json
+          )
+          for file in "${files[@]}"; do
+            curl --fail --location --retry 3 --retry-delay 2 "$base/$file" -o "real3d-assets/$file"
+          done
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/kblood/CharacterCreator/master/LICENSE-NOTES.md -o real3d-assets/LICENSE-NOTES.md
+          (cd real3d-assets && sha256sum * > SHA256SUMS.txt)
+          zip -qr real3d-assets.zip real3d-assets
+
+      - name: Upload model asset package
+        uses: actions/upload-artifact@v4
+        with:
+          name: real3d-assets
+          path: real3d-assets.zip
+          if-no-files-found: error
+          retention-days: 7
